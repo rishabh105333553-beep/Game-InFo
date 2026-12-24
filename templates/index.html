@@ -21,6 +21,7 @@
       --muted: #64748b;
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.14);
+      --neon-purple: #a855f7;
       --pass: #22c55e;
       --pass-soft: rgba(34, 197, 94, 0.14);
       --info: #38bdf8;
@@ -39,13 +40,13 @@
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(900px 420px at 15% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
-        radial-gradient(700px 380px at 85% -10%, rgba(99, 102, 241, 0.06), transparent 60%),
+        radial-gradient(900px 420px at 15% -10%, rgba(168, 85, 247, 0.09), transparent 60%),
+        radial-gradient(700px 380px at 85% -10%, rgba(56, 189, 248, 0.06), transparent 60%),
         var(--bg);
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
-      padding: 20px 24px 40px;
+      padding: 20px 24px 44px;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -66,10 +67,11 @@
       flex-wrap: wrap;
       background: rgba(18, 22, 31, 0.85);
       backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.1);
       border-radius: var(--radius-lg);
       padding: 12px 18px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       position: sticky;
       top: 12px;
       z-index: 50;
@@ -97,19 +99,6 @@
       border-radius: 999px;
     }
 
-    .session-pill {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 6px 14px;
-      border-radius: 999px;
-      max-width: 540px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .topbar-actions {
       display: flex;
       align-items: center;
@@ -135,7 +124,11 @@
     }
     .btn:hover {
       background: var(--surface-hover);
-      border-color: var(--border-strong);
+      border-color: rgba(168, 85, 247, 0.55);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
     }
     .btn-primary {
       background: var(--accent);
@@ -188,7 +181,8 @@
     }
     .dropzone {
       background: linear-gradient(180deg, rgba(23, 28, 40, 0.9), rgba(18, 22, 31, 0.95));
-      border: 1.5px dashed var(--border-strong);
+      border: 1.5px dashed rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.12);
       border-radius: 22px;
       padding: 58px 28px;
       text-align: center;
@@ -197,17 +191,18 @@
     }
     .dropzone:hover,
     .dropzone.dragover {
-      border-color: var(--accent);
-      background: linear-gradient(180deg, rgba(20, 35, 52, 0.85), rgba(18, 22, 31, 0.95));
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 32px rgba(168, 85, 247, 0.28);
+      background: linear-gradient(180deg, rgba(28, 24, 46, 0.85), rgba(18, 22, 31, 0.95));
       transform: translateY(-1px);
     }
     .upload-icon-box {
       width: 56px;
       height: 56px;
       border-radius: 16px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      color: var(--accent);
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #c084fc;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -243,7 +238,7 @@
     .guide-card {
       margin-top: 16px;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(168, 85, 247, 0.24);
       border-radius: var(--radius-lg);
       padding: 14px 18px;
     }
@@ -285,19 +280,39 @@
       font-size: 0.88rem;
     }
 
-    /* Bento Dashboard Layout */
+    /* Main Section Headings */
     #dashboard { display: none; }
 
-    .bento-section { margin-bottom: 16px; }
+    .bento-section { margin-bottom: 26px; }
+    .bento-section:last-child { margin-bottom: 0; }
 
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+    .section-heading h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    /* Bento Cards with Neon Purple Glow */
     .card {
       background: linear-gradient(180deg, rgba(23, 28, 40, 0.72), rgba(18, 22, 31, 0.96));
-      border: 1px solid var(--border);
+      border: 1px solid rgba(168, 85, 247, 0.28);
       border-radius: var(--radius-lg);
       padding: 18px 20px;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.12), inset 0 1px 0 rgba(192, 132, 252, 0.12);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     }
-    .card:hover { border-color: var(--border-strong); }
+    .card:hover {
+      border-color: rgba(168, 85, 247, 0.75);
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.28), 0 0 8px rgba(192, 132, 252, 0.22);
+    }
 
     /* System Info Row (3-column bento) */
     .sys-notice {
@@ -336,9 +351,7 @@
     }
     .icon-badge.cyan { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.25); }
     .icon-badge.green { background: var(--pass-soft); color: var(--pass); border: 1px solid rgba(34, 197, 94, 0.25); }
-    .icon-badge.indigo { background: rgba(129, 140, 248, 0.14); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.25); }
-    .icon-badge.amber { background: var(--warning-soft); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.25); }
-    .icon-badge.red { background: var(--critical-soft); color: var(--critical); border: 1px solid rgba(239, 68, 68, 0.25); }
+    .icon-badge.indigo { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
 
     .sys-label {
       font-size: 0.75rem;
@@ -373,37 +386,30 @@
     .chip strong { color: #ffffff; font-weight: 600; }
     .chip.missing { border-style: dashed; color: var(--muted); }
 
-    /* Asymmetric Bento KPI Rows */
-    .bento-row-1 {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-    .bento-row-2 {
+    /* Unified 4-Column Stats Bento */
+    .stats-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px;
     }
-    @media (max-width: 1080px) {
-      .bento-row-1 { grid-template-columns: 1fr 1fr; }
-      .hero-fps-card { grid-column: span 2; }
-      .bento-row-2 { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .bento-row-1, .bento-row-2 { grid-template-columns: 1fr; }
-      .hero-fps-card { grid-column: span 1; }
-    }
-
     .hero-fps-card {
+      grid-column: span 2;
       display: grid;
       grid-template-columns: minmax(170px, 0.85fr) 1.35fr;
       gap: 16px;
       align-items: center;
       cursor: pointer;
     }
-    @media (max-width: 580px) {
-      .hero-fps-card { grid-template-columns: 1fr; }
+    @media (max-width: 1080px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero-fps-card { grid-column: span 2; }
+    }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .hero-fps-card {
+        grid-column: span 1;
+        grid-template-columns: 1fr;
+      }
     }
 
     .kpi-top {
@@ -434,7 +440,7 @@
       margin-bottom: 10px;
     }
     .kpi-val {
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.2;
@@ -465,39 +471,52 @@
       transition: width 0.4s ease;
     }
 
-    /* Diagnostics & Spikes Bento Row */
-    .analysis-grid {
+    /* Symmetrical 2x2 Diagnostics Category Grid */
+    .diag-cat-grid {
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 14px;
     }
-    @media (max-width: 1020px) {
-      .analysis-grid { grid-template-columns: 1fr; }
+    @media (max-width: 820px) {
+      .diag-cat-grid { grid-template-columns: 1fr; }
     }
 
-    .card-header {
+    .diag-cat-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+    .diag-cat-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
-    .card-header h2 {
-      font-size: 0.96rem;
-      font-weight: 600;
+    .diag-cat-title {
+      font-size: 0.9rem;
+      font-weight: 700;
       color: var(--text);
+      letter-spacing: -0.01em;
     }
-    .card-header span {
-      font-size: 0.78rem;
-      color: var(--muted);
+    .diag-cat-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
     }
+    .diag-cat-badge.pass { background: var(--pass-soft); color: #86efac; border-color: rgba(34, 197, 94, 0.3); }
+    .diag-cat-badge.info { background: var(--info-soft); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+    .diag-cat-badge.warning { background: var(--warning-soft); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .diag-cat-badge.critical { background: var(--critical-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
 
-    .diag-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 640px) {
-      .diag-grid { grid-template-columns: 1fr; }
+    .diag-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
     }
     .diag-tile {
       display: flex;
@@ -506,11 +525,21 @@
       background: rgba(11, 14, 20, 0.65);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 13px;
+      padding: 12px 14px;
+      transition: all 0.16s ease;
     }
-    .diag-tile.warning { border-color: rgba(245, 158, 11, 0.28); }
+    .diag-tile.warning { border-color: rgba(245, 158, 11, 0.3); }
     .diag-tile.critical { border-color: rgba(239, 68, 68, 0.35); }
     .diag-tile.pass { border-color: rgba(34, 197, 94, 0.22); }
+
+    .diag-tile.diag-clickable {
+      cursor: pointer;
+    }
+    .diag-tile.diag-clickable:hover {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.1);
+      transform: translateY(-1px);
+    }
 
     .diag-icon {
       width: 30px;
@@ -528,68 +557,104 @@
     .diag-icon.critical { background: var(--critical-soft); color: var(--critical); }
 
     .diag-title {
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--text);
       margin-bottom: 2px;
     }
     .diag-msg {
-      font-size: 0.77rem;
+      font-size: 0.78rem;
       color: var(--text-secondary);
-      line-height: 1.4;
+      line-height: 1.45;
+    }
+    .diag-cta {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #fcd34d;
     }
 
-    /* Spike List */
+    /* Top 3 Frametime Spikes Modal */
+    .spikes-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 15, 0.86);
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .spikes-modal-card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 20px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 28px rgba(168, 85, 247, 0.18);
+    }
+    .spikes-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .spikes-modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .spikes-modal-header p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
     .spike-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     .spike-item {
       display: grid;
-      grid-template-columns: 64px 86px 76px 1fr 94px 22px;
+      grid-template-columns: 68px 92px 84px 1fr 102px 26px;
       align-items: center;
       gap: 10px;
-      background: rgba(11, 14, 20, 0.65);
+      background: rgba(11, 14, 20, 0.75);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 13px 15px;
       cursor: pointer;
       transition: all 0.16s ease;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
     }
     .spike-item:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.06);
+      border-color: rgba(168, 85, 247, 0.6);
+      background: rgba(168, 85, 247, 0.09);
       transform: translateX(2px);
     }
-    @media (max-width: 680px) {
+    @media (max-width: 640px) {
       .spike-item { grid-template-columns: repeat(3, 1fr); }
     }
     .spike-time { color: var(--accent); font-weight: 600; }
     .spike-ft { color: #fbbf24; font-weight: 700; }
-    .spike-muted { color: var(--text-secondary); font-size: 0.78rem; }
-    .spike-arrow { color: var(--muted); text-align: right; font-weight: 700; }
+    .spike-muted { color: var(--text-secondary); font-size: 0.79rem; }
+    .spike-arrow { color: var(--accent); text-align: right; font-weight: 700; }
 
-    /* Bottom Telemetry Preview Card */
-    .preview-card {
-      cursor: pointer;
-    }
-    .preview-chart-box {
-      height: 135px;
-      width: 100%;
-    }
-
-    /* Full-Screen Graph Analysis Modal */
+    /* Full-Screen Graph Analysis Modal (No backdrop-filter for 120 FPS hover smoothness) */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7, 10, 15, 0.94);
-      backdrop-filter: blur(8px);
+      background: #080b10;
       z-index: 1000;
       display: flex;
       flex-direction: column;
       padding: 18px 26px;
+      contain: strict;
     }
     .modal-header {
       display: flex;
@@ -633,7 +698,7 @@
       display: flex;
       flex-direction: column;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid rgba(168, 85, 247, 0.32);
       border-radius: var(--radius-lg);
       padding: 14px 16px;
       margin-top: 14px;
@@ -723,8 +788,6 @@
         <span class="brand-badge">Telemetry</span>
       </div>
 
-      <div id="sessionMeta" class="session-pill">Drop an HWiNFO64 CSV to analyze your session</div>
-
       <div class="topbar-actions">
         <div id="verdictPill" class="verdict-pill hidden"></div>
         <button id="openGraphBtn" class="btn btn-primary hidden">
@@ -737,7 +800,7 @@
 
     <input type="file" id="fileInput" accept=".csv" hidden />
 
-    <!-- Landing Upload Screen (Auto-hides after file load) -->
+    <!-- Landing Upload Screen -->
     <div id="landingWrap" class="landing-wrap">
       <div id="dropzone" class="dropzone">
         <div class="upload-icon-box">
@@ -747,7 +810,7 @@
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
         </div>
-        <h1>Drop your HWiNFO64 CSV log here</h1>
+        <h1 id="dropzoneTitle">Drop your HWiNFO64 CSV log here</h1>
         <p>Click to browse or drag a session file anywhere onto this box to inspect FPS pacing, thermals, throttling, and bottlenecks.</p>
         <div class="upload-meta-tags">
           <span class="upload-tag">Auto Hardware Detection</span>
@@ -782,15 +845,22 @@
 
     <!-- Main Minimal Bento Dashboard -->
     <main id="dashboard">
-      <!-- Row 1: System Specifications -->
+      <!-- SECTION 1: SYSTEM INFO -->
       <section class="bento-section">
+        <div class="section-heading">
+          <h2>System Info</h2>
+        </div>
         <div id="systemInfoContainer"></div>
       </section>
 
-      <!-- Row 2 & 3: Asymmetric KPI Bento -->
+      <!-- SECTION 2: PERFORMANCE STATS -->
       <section class="bento-section">
-        <div class="bento-row-1">
-          <!-- Hero FPS Card with Live Sparkline -->
+        <div class="section-heading">
+          <h2>Performance Stats</h2>
+        </div>
+
+        <div class="stats-grid">
+          <!-- Row 1, Cols 1-2: Hero FPS -->
           <div id="heroFpsCard" class="card hero-fps-card" title="Click to open Graph Analysis">
             <div>
               <div class="kpi-top">
@@ -802,7 +872,7 @@
             <div id="sparkChart" class="spark-wrap"></div>
           </div>
 
-          <!-- Frametime Card -->
+          <!-- Row 1, Col 3: Frametime -->
           <div class="card">
             <div class="kpi-top">
               <span class="kpi-title">Frametime (Median)</span>
@@ -812,7 +882,16 @@
             <div id="kpiFrametimeSub" class="kpi-sub">Avg: — • Peak: —</div>
           </div>
 
-          <!-- CPU Temperature Card -->
+          <!-- Row 1, Col 4: Power Consumption -->
+          <div class="card">
+            <div class="kpi-top">
+              <span class="kpi-title">Power Consumption</span>
+            </div>
+            <div id="kpiPower" class="kpi-val mono">—</div>
+            <div id="kpiPowerSub" class="kpi-sub">CPU: — • GPU: —</div>
+          </div>
+
+          <!-- Row 2, Col 1: CPU Temp -->
           <div class="card">
             <div class="kpi-top">
               <span class="kpi-title">CPU Temperature</span>
@@ -822,20 +901,19 @@
             <div class="bar-track"><div id="barCpuTemp" class="bar-fill" style="width:0%; background: var(--pass);"></div></div>
             <div id="kpiCpuTempSub" class="kpi-sub">Peak: — • Clock: —</div>
           </div>
-        </div>
 
-        <div class="bento-row-2">
-          <!-- GPU Temp & Hot Spot -->
+          <!-- Row 2, Col 2: GPU Temp & Hot Spot -->
           <div class="card">
             <div class="kpi-top">
               <span class="kpi-title">GPU Temp &amp; Hot Spot</span>
               <span id="dotGpuTemp" class="status-dot pass"></span>
             </div>
             <div id="kpiGpuTemp" class="kpi-val mono">—</div>
+            <div class="bar-track"><div id="barGpuTemp" class="bar-fill" style="width:0%; background: var(--pass);"></div></div>
             <div id="kpiGpuTempSub" class="kpi-sub">Peak GPU: — • Delta: —</div>
           </div>
 
-          <!-- Throttling -->
+          <!-- Row 2, Col 3: Thermal Throttling -->
           <div class="card">
             <div class="kpi-top">
               <span class="kpi-title">Thermal Throttling</span>
@@ -845,16 +923,7 @@
             <div id="kpiThrottleSub" class="kpi-sub">GPU Limit: — • PROCHOT: —</div>
           </div>
 
-          <!-- Power Consumption -->
-          <div class="card">
-            <div class="kpi-top">
-              <span class="kpi-title">Power Consumption</span>
-            </div>
-            <div id="kpiPower" class="kpi-val mono">—</div>
-            <div id="kpiPowerSub" class="kpi-sub">CPU: — • GPU: —</div>
-          </div>
-
-          <!-- VRAM & RAM Utilization -->
+          <!-- Row 2, Col 4: Peak VRAM Utilization -->
           <div class="card">
             <div class="kpi-top">
               <span class="kpi-title">Peak VRAM Utilization</span>
@@ -867,36 +936,28 @@
         </div>
       </section>
 
-      <!-- Row 4: Diagnostics & Top 3 Spikes -->
-      <section class="bento-section analysis-grid">
-        <div class="card">
-          <div class="card-header">
-            <h2>Diagnostics &amp; Session Health</h2>
-            <span id="diagSummaryMeta"></span>
-          </div>
-          <div id="diagnosticsList" class="diag-grid"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <h2>Top 3 Frametime Spikes</h2>
-            <span>Click a spike to inspect</span>
-          </div>
-          <div id="spikesList" class="spike-list"></div>
-        </div>
-      </section>
-
-      <!-- Row 5: Clean Telemetry Preview Strip -->
+      <!-- SECTION 3: ANALYSIS & DIAGNOSTICS -->
       <section class="bento-section">
-        <div id="previewCard" class="card preview-card" title="Click to open full synced Graph Analysis">
-          <div class="card-header" style="margin-bottom: 6px;">
-            <h2>Session Timeline Preview (FPS &amp; Frametime)</h2>
-            <span style="color: var(--accent); font-weight: 600;">Open Full Graph Analysis →</span>
-          </div>
-          <div id="previewChart" class="preview-chart-box"></div>
+        <div class="section-heading">
+          <h2>Analysis &amp; Diagnostics</h2>
         </div>
+        <div id="diagnosticsList" class="diag-cat-grid"></div>
       </section>
     </main>
+  </div>
+
+  <!-- Top 3 Frametime Spikes Modal -->
+  <div id="spikesModal" class="spikes-modal-overlay hidden">
+    <div class="spikes-modal-card">
+      <div class="spikes-modal-header">
+        <div>
+          <h3>Top 3 Frametime Spikes</h3>
+          <p id="spikesModalSub">Click any spike row to zoom directly to that moment in Graph Analysis.</p>
+        </div>
+        <button id="closeSpikesBtn" class="btn">Close (Esc)</button>
+      </div>
+      <div id="spikesList" class="spike-list"></div>
+    </div>
   </div>
 
   <!-- Full-Screen Synced Graph Analysis Modal -->
@@ -922,13 +983,15 @@
   <script>
     const landingWrap = document.getElementById("landingWrap");
     const dropzone = document.getElementById("dropzone");
+    const dropzoneTitle = document.getElementById("dropzoneTitle");
     const fileInput = document.getElementById("fileInput");
     const errorBox = document.getElementById("errorBox");
     const dashboard = document.getElementById("dashboard");
-    const sessionMeta = document.getElementById("sessionMeta");
     const verdictPill = document.getElementById("verdictPill");
     const openGraphBtn = document.getElementById("openGraphBtn");
     const newFileBtn = document.getElementById("newFileBtn");
+    const spikesModal = document.getElementById("spikesModal");
+    const closeSpikesBtn = document.getElementById("closeSpikesBtn");
     const graphModal = document.getElementById("graphModal");
     const closeGraphBtn = document.getElementById("closeGraphBtn");
     const resetZoomBtn = document.getElementById("resetZoomBtn");
@@ -938,8 +1001,9 @@
     let currentTab = "all";
     let bigChart = null;
     let sparkChart = null;
-    let previewChart = null;
     let selectedSeries = {};
+    let lastTooltipKey = "";
+    let lastTooltipHtml = "";
 
     const TOOLTIP_GROUPS = [
       { title: "FPS & Frametime", names: ["FPS", "1% Low", "Frametime (ms)"] },
@@ -974,11 +1038,24 @@
     });
 
     document.getElementById("heroFpsCard").addEventListener("click", () => openGraphModal("fps"));
-    document.getElementById("previewCard").addEventListener("click", () => openGraphModal("all"));
+
+    // Spikes Modal Controls
+    function openSpikesModal() {
+      spikesModal.classList.remove("hidden");
+    }
+    function closeSpikesModal() {
+      spikesModal.classList.add("hidden");
+    }
+    closeSpikesBtn.addEventListener("click", closeSpikesModal);
+    spikesModal.addEventListener("click", (e) => {
+      if (e.target === spikesModal) closeSpikesModal();
+    });
 
     async function uploadFile(file) {
       errorBox.style.display = "none";
-      sessionMeta.textContent = `Analyzing ${file.name}...`;
+      dropzoneTitle.textContent = `Analyzing ${file.name}...`;
+      newFileBtn.disabled = true;
+      newFileBtn.textContent = "Analyzing...";
 
       const formData = new FormData();
       formData.append("file", file);
@@ -991,7 +1068,10 @@
       } catch (err) {
         errorBox.textContent = err.message;
         errorBox.style.display = "block";
-        sessionMeta.textContent = "Analysis failed";
+      } finally {
+        dropzoneTitle.textContent = "Drop your HWiNFO64 CSV log here";
+        newFileBtn.disabled = false;
+        newFileBtn.textContent = "Load New CSV";
       }
     }
 
@@ -1019,6 +1099,17 @@
             Some system info values are missing from this CSV: <strong>${esc(sys.missing_fields.join(", "))}</strong>.
           </div>
         `;
+      }
+
+      const sysChips = [];
+      if (ram.total_gb !== null) {
+        const ramLabel = ram.type ? `${ram.total_gb} GB ${ram.type}` : `${ram.total_gb} GB`;
+        sysChips.push(`<span class="chip"><strong>${esc(ramLabel)}</strong></span>`);
+      } else {
+        sysChips.push(`<span class="chip missing">RAM: Not in CSV</span>`);
+      }
+      if (gpu.igpu && gpu.igpu !== gpu.name) {
+        sysChips.push(`<span class="chip">iGPU: <strong>${esc(gpu.igpu)}</strong></span>`);
       }
 
       const cpuChips = [];
@@ -1049,20 +1140,23 @@
         gpuChips.push(`<span class="chip">Thermal Cap: <strong>${gpu.thermal_limit_c}°C</strong></span>`);
       }
 
-      const sysChips = [];
-      if (ram.total_gb !== null) {
-        const ramLabel = ram.type ? `${ram.total_gb} GB ${ram.type}` : `${ram.total_gb} GB`;
-        sysChips.push(`<span class="chip"><strong>${esc(ramLabel)}</strong></span>`);
-      } else {
-        sysChips.push(`<span class="chip missing">RAM: Not in CSV</span>`);
-      }
-      if (gpu.igpu && gpu.igpu !== gpu.name) {
-        sysChips.push(`<span class="chip">iGPU: <strong>${esc(gpu.igpu)}</strong></span>`);
-      }
-
+      // Order: System & RAM -> Processor (CPU) -> Graphics (GPU)
       container.innerHTML = `
         ${noticeHtml}
         <div class="sys-grid">
+          <div class="card">
+            <div class="sys-card-head">
+              <div class="icon-badge indigo">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+              </div>
+              <div>
+                <div class="sys-label">System &amp; RAM</div>
+                <div class="sys-name ${sys.system ? "" : "missing-val"}">${esc(sys.system || "System model missing in CSV")}</div>
+              </div>
+            </div>
+            <div class="chip-row">${sysChips.join("")}</div>
+          </div>
+
           <div class="card">
             <div class="sys-card-head">
               <div class="icon-badge cyan">
@@ -1088,19 +1182,6 @@
             </div>
             <div class="chip-row">${gpuChips.join("")}</div>
           </div>
-
-          <div class="card">
-            <div class="sys-card-head">
-              <div class="icon-badge indigo">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
-              </div>
-              <div>
-                <div class="sys-label">System &amp; RAM</div>
-                <div class="sys-name ${sys.system ? "" : "missing-val"}">${esc(sys.system || "System model missing in CSV")}</div>
-              </div>
-            </div>
-            <div class="chip-row">${sysChips.join("")}</div>
-          </div>
         </div>
       `;
     }
@@ -1119,26 +1200,16 @@
     }
 
     function renderDashboard(data) {
-      const { system_info, meta, kpis, diagnostics, top_spikes, series } = data;
+      const { system_info, kpis, diagnostics, top_spikes, series } = data;
       latestSeries = series;
       selectedSeries = {};
+      lastTooltipKey = "";
 
       // Hide upload screen & show dashboard + header actions
       landingWrap.classList.add("hidden");
       openGraphBtn.classList.remove("hidden");
       newFileBtn.classList.remove("hidden");
       dashboard.style.display = "block";
-
-      // Header Summary Pill
-      const hwParts = [
-        system_info?.system,
-        system_info?.cpu?.name?.replace("Intel Core ", ""),
-        system_info?.gpu?.name?.replace("NVIDIA GeForce ", ""),
-        `${kpis.duration_label}`
-      ].filter(Boolean);
-      sessionMeta.textContent = hwParts.length > 1
-        ? hwParts.join(" • ")
-        : `${meta.filename} • ${kpis.duration_label} (${meta.active_rows}/${meta.total_rows} active rows)`;
 
       // Header Verdict Pill
       const critCount = diagnostics.filter(d => d.severity === "critical").length;
@@ -1155,10 +1226,10 @@
         verdictPill.innerHTML = `<span class="vdot"></span>Session healthy`;
       }
 
-      // Row 1: System Specs
+      // Section 1: System Info
       renderSystemInfo(system_info);
 
-      // Row 2: Hero FPS + Frametime + CPU Temp
+      // Section 2, Row 1: Hero FPS | Frametime | Power Consumption
       document.getElementById("kpiAvgFps").textContent = fmt(kpis.avg_fps);
       document.getElementById("kpiFpsSub").textContent =
         `1% Low: ${fmt(kpis.avg_1pct_low)} • Max: ${fmt(kpis.max_fps)} • Min: ${fmt(kpis.min_fps)}`;
@@ -1170,6 +1241,16 @@
         kpis.max_frametime_ms > 50 ? "critical" : (kpis.max_frametime_ms > 28 ? "warning" : "pass")
       );
 
+      const hasCpuP = kpis.avg_cpu_power !== null && kpis.avg_cpu_power !== undefined;
+      const hasGpuP = kpis.avg_gpu_power !== null && kpis.avg_gpu_power !== undefined;
+      const totalPower = (hasCpuP || hasGpuP)
+        ? `${((kpis.avg_cpu_power || 0) + (kpis.avg_gpu_power || 0)).toFixed(1)} W`
+        : "—";
+      document.getElementById("kpiPower").textContent = totalPower;
+      document.getElementById("kpiPowerSub").textContent =
+        `CPU: ${fmt(kpis.avg_cpu_power, "W")} • GPU: ${fmt(kpis.avg_gpu_power, "W")} (Peak ${fmt(kpis.max_gpu_power, "W")})`;
+
+      // Section 2, Row 2: CPU Temp | GPU Temp | Throttling | VRAM
       document.getElementById("kpiCpuTemp").textContent = fmt(kpis.avg_cpu_temp, "°C");
       document.getElementById("kpiCpuTempSub").textContent =
         `Peak: ${fmt(kpis.max_cpu_temp, "°C")} • Clock: ${fmt(kpis.avg_cpu_clock, " MHz")}`;
@@ -1180,14 +1261,16 @@
       barCpu.style.background = cpuColor;
       setStatusDot("dotCpuTemp", cpuPct > 88 ? "critical" : (cpuPct > 76 ? "warning" : "pass"));
 
-      // Row 3: GPU Temp, Throttling, Power, VRAM
       document.getElementById("kpiGpuTemp").textContent =
         `${fmt(kpis.avg_gpu_temp, "°C")} / ${fmt(kpis.avg_gpu_hotspot, "°C")}`;
       document.getElementById("kpiGpuTempSub").textContent =
         `Peak: ${fmt(kpis.max_gpu_temp, "°C")} • Hot Spot Delta: ${fmt(kpis.gpu_hotspot_delta, "°C")}`;
-      setStatusDot("dotGpuTemp",
-        (kpis.avg_gpu_temp > 83 || kpis.max_gpu_hotspot > 95) ? "warning" : "pass"
-      );
+      const gpuPct = kpis.avg_gpu_temp ? Math.min(100, Math.max(0, kpis.avg_gpu_temp)) : 0;
+      const gpuWarn = (kpis.avg_gpu_temp > 83 || kpis.max_gpu_hotspot > 95);
+      const barGpu = document.getElementById("barGpuTemp");
+      barGpu.style.width = `${gpuPct}%`;
+      barGpu.style.background = gpuWarn ? "var(--warning)" : "var(--pass)";
+      setStatusDot("dotGpuTemp", gpuWarn ? "warning" : "pass");
 
       document.getElementById("kpiThrottle").textContent = `${kpis.cpu_thermal_throttle_pct}% CPU`;
       document.getElementById("kpiThrottleSub").textContent =
@@ -1196,15 +1279,6 @@
         ? "critical"
         : (kpis.cpu_thermal_throttle_pct > 5 ? "warning" : "pass");
       setStatusDot("dotThrottle", thLevel);
-
-      const hasCpuP = kpis.avg_cpu_power !== null && kpis.avg_cpu_power !== undefined;
-      const hasGpuP = kpis.avg_gpu_power !== null && kpis.avg_gpu_power !== undefined;
-      const totalPower = (hasCpuP || hasGpuP)
-        ? `${((kpis.avg_cpu_power || 0) + (kpis.avg_gpu_power || 0)).toFixed(1)} W`
-        : "—";
-      document.getElementById("kpiPower").textContent = totalPower;
-      document.getElementById("kpiPowerSub").textContent =
-        `CPU: ${fmt(kpis.avg_cpu_power, "W")} • GPU: ${fmt(kpis.avg_gpu_power, "W")} (Peak ${fmt(kpis.max_gpu_power, "W")})`;
 
       document.getElementById("kpiVram").textContent = fmt(kpis.max_vram_pct, "%");
       const totalVramMb = system_info?.gpu?.vram_mb;
@@ -1220,20 +1294,58 @@
       barVram.style.background = vramColor;
       setStatusDot("dotVram", vramPct >= 92 ? "warning" : "pass");
 
-      // Row 4: Diagnostics Grid
-      document.getElementById("diagSummaryMeta").textContent =
-        `${meta.matched_columns}/${meta.total_tracked_columns} sensors • ${meta.active_rows} active samples`;
-      document.getElementById("diagnosticsList").innerHTML = diagnostics.map(d => `
-        <div class="diag-tile ${d.severity}">
-          <div class="diag-icon ${d.severity}">${diagIconSvg(d.severity)}</div>
-          <div>
-            <div class="diag-title">${esc(d.title)}</div>
-            <div class="diag-msg">${esc(d.message)}</div>
-          </div>
-        </div>
-      `).join("");
+      // Section 3: Symmetrical 2x2 Category Diagnostics Grid
+      const CATEGORIES = ["Smoothness", "Thermals", "Bottleneck", "Memory"];
+      const SEV_RANK = { critical: 3, warning: 2, info: 1, pass: 0 };
+      const SEV_LABEL = { critical: "Critical", warning: "Warning", info: "Info", pass: "Healthy" };
 
-      // Top 3 Frametime Spikes
+      const diagContainer = document.getElementById("diagnosticsList");
+      diagContainer.innerHTML = CATEGORIES.map(cat => {
+        const items = diagnostics.filter(d => d.category === cat);
+        const worstSev = items.length
+          ? items.reduce((a, b) => (SEV_RANK[b.severity] > SEV_RANK[a.severity] ? b : a)).severity
+          : "pass";
+
+        const itemsHtml = items.length
+          ? items.map(d => {
+              const isSpikeRule = d.id === "SEVERE_STUTTER_SPIKE" || d.title.toLowerCase().includes("frametime spikes");
+              return `
+                <div class="diag-tile ${d.severity} ${isSpikeRule ? "diag-clickable" : ""}" ${isSpikeRule ? 'data-open-spikes="true" title="Click to inspect Top 3 Frametime Spikes"' : ""}>
+                  <div class="diag-icon ${d.severity}">${diagIconSvg(d.severity)}</div>
+                  <div>
+                    <div class="diag-title">${esc(d.title)}</div>
+                    <div class="diag-msg">${esc(d.message)}</div>
+                    ${isSpikeRule ? '<span class="diag-cta">View Top 3 Spikes →</span>' : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `
+              <div class="diag-tile pass">
+                <div class="diag-icon pass">${diagIconSvg("pass")}</div>
+                <div>
+                  <div class="diag-title">All Clear</div>
+                  <div class="diag-msg">No ${cat.toLowerCase()} issues detected during active gameplay.</div>
+                </div>
+              </div>
+            `;
+
+        return `
+          <div class="card diag-cat-card">
+            <div class="diag-cat-head">
+              <span class="diag-cat-title">${cat}</span>
+              <span class="diag-cat-badge ${worstSev}">${SEV_LABEL[worstSev]}</span>
+            </div>
+            <div class="diag-cat-list">${itemsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      diagContainer.querySelectorAll('[data-open-spikes="true"]').forEach(tile => {
+        tile.addEventListener("click", openSpikesModal);
+      });
+
+      // Populate Top 3 Frametime Spikes Modal
       const spikesEl = document.getElementById("spikesList");
       if (!top_spikes.length) {
         spikesEl.innerHTML = `<div class="kpi-sub">No frametime data detected in this CSV.</div>`;
@@ -1250,14 +1362,16 @@
         `).join("");
 
         spikesEl.querySelectorAll(".spike-item").forEach(row => {
-          row.addEventListener("click", () => openGraphModal("all", row.dataset.time));
+          row.addEventListener("click", () => {
+            closeSpikesModal();
+            openGraphModal("all", row.dataset.time);
+          });
         });
       }
 
-      // Render Hero Sparkline & Bottom Preview Chart
+      // Render Hero FPS Sparkline
       requestAnimationFrame(() => {
         renderSparkline(series);
-        renderPreviewChart(series);
       });
     }
 
@@ -1274,6 +1388,7 @@
 
       const fpsData = downsample(s.fps, 90);
       sparkChart.setOption({
+        animation: false,
         backgroundColor: "transparent",
         grid: { left: 4, right: 6, top: 10, bottom: 6 },
         xAxis: { type: "category", show: false, data: fpsData.map((_, i) => i) },
@@ -1281,7 +1396,9 @@
         series: [{
           type: "line",
           smooth: 0.35,
+          symbol: "none",
           showSymbol: false,
+          silent: true,
           data: fpsData,
           lineStyle: { color: "#38bdf8", width: 2.2 },
           areaStyle: {
@@ -1294,55 +1411,11 @@
       });
     }
 
-    function renderPreviewChart(s) {
-      const el = document.getElementById("previewChart");
-      if (previewChart) previewChart.dispose();
-      previewChart = echarts.init(el);
-
-      previewChart.setOption({
-        backgroundColor: "transparent",
-        animation: false,
-        grid: { left: 40, right: 40, top: 12, bottom: 22 },
-        xAxis: {
-          type: "category",
-          data: s.time,
-          axisLabel: { color: "#64748b", fontSize: 10 },
-          axisLine: { lineStyle: { color: "#232a38" } }
-        },
-        yAxis: [
-          { type: "value", splitNumber: 2, axisLabel: { color: "#64748b", fontSize: 10 }, splitLine: { lineStyle: { color: "#1c2230" } } },
-          { type: "value", splitNumber: 2, axisLabel: { color: "#64748b", fontSize: 10 }, splitLine: { show: false } }
-        ],
-        series: [
-          {
-            name: "FPS",
-            type: "line",
-            showSymbol: false,
-            data: s.fps,
-            lineStyle: { color: "#38bdf8", width: 1.8 },
-            areaStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: "rgba(56, 189, 248, 0.20)" },
-                { offset: 1, color: "rgba(56, 189, 248, 0.0)" }
-              ])
-            }
-          },
-          {
-            name: "Frametime (ms)",
-            type: "line",
-            yAxisIndex: 1,
-            showSymbol: false,
-            data: s.frametime_ms,
-            lineStyle: { color: "#f59e0b", width: 1.3 }
-          }
-        ]
-      });
-    }
-
     // Graph Modal Controls
     function openGraphModal(tab = currentTab, focusTime = null) {
       if (!latestSeries) return;
       currentTab = tab;
+      lastTooltipKey = "";
       document.querySelectorAll(".tab-btn").forEach(b => {
         b.classList.toggle("active", b.dataset.tab === currentTab);
       });
@@ -1359,75 +1432,91 @@
     resetZoomBtn.addEventListener("click", () => renderBigChart(currentTab, null));
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !graphModal.classList.contains("hidden")) closeGraphModal();
+      if (e.key !== "Escape") return;
+      if (!spikesModal.classList.contains("hidden")) {
+        closeSpikesModal();
+      } else if (!graphModal.classList.contains("hidden")) {
+        closeGraphModal();
+      }
     });
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         currentTab = btn.dataset.tab;
+        lastTooltipKey = "";
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         renderBigChart(currentTab);
       });
     });
 
-    // 3-Segment Large Hover Tooltip
+    // Helper: fast, zero-hover-dot line series definition
+    function makeSeries(name, data, color, width, extra = {}) {
+      return {
+        name,
+        type: "line",
+        data,
+        symbol: "none",
+        showSymbol: false,
+        sampling: "lttb",
+        emphasis: { disabled: true },
+        lineStyle: { color, width, ...(extra.lineType ? { type: extra.lineType } : {}) },
+        ...(extra.xAxisIndex !== undefined ? { xAxisIndex: extra.xAxisIndex } : {}),
+        ...(extra.yAxisIndex !== undefined ? { yAxisIndex: extra.yAxisIndex } : {})
+      };
+    }
+
+    // Zero-lag 3-Segment Hover Tooltip (instant tracking + cached by timestamp)
     function buildTooltipConfig() {
       return {
         trigger: "axis",
         confine: true,
-        axisPointer: { type: "line" },
+        transitionDuration: 0,
+        extraCssText: "pointer-events: none; will-change: transform;",
+        axisPointer: { type: "line", animation: false },
         backgroundColor: "rgba(11, 14, 20, 0.96)",
-        borderColor: "#38bdf8",
+        borderColor: "#a855f7",
         borderWidth: 1,
         padding: [12, 16],
         formatter: (params) => {
           if (!params || !params.length) return "";
-          const time = params[0].axisValue;
-          const byName = {};
-          params.forEach(p => { byName[p.seriesName] = p; });
+          const key = `${params[0].dataIndex}_${params.length}_${currentTab}`;
+          if (key === lastTooltipKey) return lastTooltipHtml;
 
-          const activeSegments = TOOLTIP_GROUPS.map(group => {
-            const items = group.names.map(n => byName[n]).filter(Boolean);
-            return { title: group.title, items };
-          }).filter(seg => seg.items.length > 0);
+          const time = params[0].axisValue;
+          const byName = Object.create(null);
+          for (let i = 0; i < params.length; i++) {
+            byName[params[i].seriesName] = params[i];
+          }
+
+          const activeSegments = [];
+          for (let g = 0; g < TOOLTIP_GROUPS.length; g++) {
+            const group = TOOLTIP_GROUPS[g];
+            const items = [];
+            for (let n = 0; n < group.names.length; n++) {
+              const p = byName[group.names[n]];
+              if (p) items.push(p);
+            }
+            if (items.length) activeSegments.push({ title: group.title, items });
+          }
 
           const colCount = activeSegments.length;
-          const segmentsHtml = activeSegments.map((seg, idx) => {
+          let segmentsHtml = "";
+          for (let idx = 0; idx < colCount; idx++) {
+            const seg = activeSegments[idx];
             const borderLeft = idx > 0 ? "border-left: 1px solid #232a38; padding-left: 16px;" : "";
-            const rows = seg.items.map(p => {
-              const val = p.value === null || p.value === undefined ? "—" : p.value;
-              return `
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; padding:3px 0;">
-                  <span style="display:inline-flex; align-items:center; gap:7px; color:#cbd5e1; font-size:13px;">
-                    <span style="width:9px; height:9px; border-radius:50%; background:${p.color}; display:inline-block;"></span>
-                    ${p.seriesName}
-                  </span>
-                  <span style="color:#ffffff; font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums;">
-                    ${val}
-                  </span>
-                </div>
-              `;
-            }).join("");
+            let rows = "";
+            for (let r = 0; r < seg.items.length; r++) {
+              const p = seg.items[r];
+              const val = (p.value === null || p.value === undefined) ? "—" : p.value;
+              rows += `<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:3px 0;"><span style="display:inline-flex;align-items:center;gap:7px;color:#cbd5e1;font-size:13px;"><span style="width:9px;height:9px;border-radius:50%;background:${p.color};display:inline-block;"></span>${p.seriesName}</span><span style="color:#ffffff;font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;">${val}</span></div>`;
+            }
+            segmentsHtml += `<div style="min-width:195px;${borderLeft}"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#94a3b8;margin-bottom:6px;">${seg.title}</div>${rows}</div>`;
+          }
 
-            return `
-              <div style="min-width: 195px; ${borderLeft}">
-                <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#94a3b8; margin-bottom:6px;">
-                  ${seg.title}
-                </div>
-                ${rows}
-              </div>
-            `;
-          }).join("");
-
-          return `
-            <div style="font-size:14px; font-weight:700; color:#38bdf8; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #232a38;">
-              Time: ${time}
-            </div>
-            <div style="display:grid; grid-template-columns: repeat(${colCount}, auto); gap: 16px;">
-              ${segmentsHtml}
-            </div>
-          `;
+          lastTooltipKey = key;
+          lastTooltipHtml = `<div style="font-size:14px;font-weight:700;color:#38bdf8;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #232a38;">Time: ${time}</div><div style="display:grid;grid-template-columns:repeat(${colCount}, auto);gap:16px;">${segmentsHtml}</div>`;
+          return lastTooltipHtml;
         }
       };
     }
@@ -1457,12 +1546,14 @@
       `;
 
       document.getElementById("clearAllBtn").addEventListener("click", () => {
+        lastTooltipKey = "";
         seriesList.forEach(item => { selectedSeries[item.name] = false; });
         seriesToggles.querySelectorAll(".toggle-pill").forEach(p => p.classList.add("off"));
         if (bigChart) bigChart.setOption({ legend: { selected: selectedSeries } });
       });
 
       document.getElementById("showAllBtn").addEventListener("click", () => {
+        lastTooltipKey = "";
         seriesList.forEach(item => { selectedSeries[item.name] = true; });
         seriesToggles.querySelectorAll(".toggle-pill").forEach(p => p.classList.remove("off"));
         if (bigChart) bigChart.setOption({ legend: { selected: selectedSeries } });
@@ -1470,6 +1561,7 @@
 
       seriesToggles.querySelectorAll(".toggle-pill").forEach(pill => {
         pill.addEventListener("click", () => {
+          lastTooltipKey = "";
           const name = pill.dataset.series;
           selectedSeries[name] = !selectedSeries[name];
           pill.classList.toggle("off", !selectedSeries[name]);
@@ -1481,8 +1573,9 @@
     function renderBigChart(tab, focusTime = null) {
       const s = latestSeries;
       if (!bigChart) {
-        bigChart = echarts.init(document.getElementById("bigChart"));
+        bigChart = echarts.init(document.getElementById("bigChart"), null, { renderer: "canvas" });
       }
+      lastTooltipKey = "";
 
       let startPct = 0;
       let endPct = 100;
@@ -1497,26 +1590,27 @@
 
       if (tab === "all") {
         const allSeries = [
-          { name: "FPS", type: "line", xAxisIndex: 0, yAxisIndex: 0, showSymbol: false, data: s.fps, lineStyle: { color: "#38bdf8", width: 1.8 } },
-          { name: "1% Low", type: "line", xAxisIndex: 0, yAxisIndex: 0, showSymbol: false, data: s.fps_1pct_low, lineStyle: { color: "#a78bfa", width: 1.4 } },
-          { name: "Frametime (ms)", type: "line", xAxisIndex: 0, yAxisIndex: 1, showSymbol: false, data: s.frametime_ms, lineStyle: { color: "#f59e0b", width: 1.4 } },
-          { name: "CPU Package (°C)", type: "line", xAxisIndex: 1, yAxisIndex: 2, showSymbol: false, data: s.cpu_temp, lineStyle: { color: "#f97316", width: 1.8 } },
-          { name: "GPU Temp (°C)", type: "line", xAxisIndex: 1, yAxisIndex: 2, showSymbol: false, data: s.gpu_temp, lineStyle: { color: "#22c55e", width: 1.8 } },
-          { name: "GPU Hot Spot (°C)", type: "line", xAxisIndex: 1, yAxisIndex: 2, showSymbol: false, data: s.gpu_hotspot, lineStyle: { color: "#ef4444", width: 1.4, type: "dashed" } },
-          { name: "GPU Clock (MHz)", type: "line", xAxisIndex: 1, yAxisIndex: 3, showSymbol: false, data: s.gpu_clock, lineStyle: { color: "#06b6d4", width: 1.4 } },
-          { name: "GPU Power (W)", type: "line", xAxisIndex: 2, yAxisIndex: 4, showSymbol: false, data: s.gpu_power, lineStyle: { color: "#10b981", width: 1.8 } },
-          { name: "CPU Power (W)", type: "line", xAxisIndex: 2, yAxisIndex: 4, showSymbol: false, data: s.cpu_power, lineStyle: { color: "#fb923c", width: 1.4 } },
-          { name: "GPU Load (%)", type: "line", xAxisIndex: 2, yAxisIndex: 5, showSymbol: false, data: s.gpu_load, lineStyle: { color: "#60a5fa", width: 1.4 } },
-          { name: "CPU Usage (%)", type: "line", xAxisIndex: 2, yAxisIndex: 5, showSymbol: false, data: s.cpu_usage, lineStyle: { color: "#c084fc", width: 1.4 } },
-          { name: "RAM Load (%)", type: "line", xAxisIndex: 2, yAxisIndex: 5, showSymbol: false, data: s.ram_load, lineStyle: { color: "#94a3b8", width: 1.2, type: "dotted" } }
+          makeSeries("FPS", s.fps, "#38bdf8", 1.8, { xAxisIndex: 0, yAxisIndex: 0 }),
+          makeSeries("1% Low", s.fps_1pct_low, "#a78bfa", 1.4, { xAxisIndex: 0, yAxisIndex: 0 }),
+          makeSeries("Frametime (ms)", s.frametime_ms, "#f59e0b", 1.4, { xAxisIndex: 0, yAxisIndex: 1 }),
+          makeSeries("CPU Package (°C)", s.cpu_temp, "#f97316", 1.8, { xAxisIndex: 1, yAxisIndex: 2 }),
+          makeSeries("GPU Temp (°C)", s.gpu_temp, "#22c55e", 1.8, { xAxisIndex: 1, yAxisIndex: 2 }),
+          makeSeries("GPU Hot Spot (°C)", s.gpu_hotspot, "#ef4444", 1.4, { xAxisIndex: 1, yAxisIndex: 2, lineType: "dashed" }),
+          makeSeries("GPU Clock (MHz)", s.gpu_clock, "#06b6d4", 1.4, { xAxisIndex: 1, yAxisIndex: 3 }),
+          makeSeries("GPU Power (W)", s.gpu_power, "#10b981", 1.8, { xAxisIndex: 2, yAxisIndex: 4 }),
+          makeSeries("CPU Power (W)", s.cpu_power, "#fb923c", 1.4, { xAxisIndex: 2, yAxisIndex: 4 }),
+          makeSeries("GPU Load (%)", s.gpu_load, "#60a5fa", 1.4, { xAxisIndex: 2, yAxisIndex: 5 }),
+          makeSeries("CPU Usage (%)", s.cpu_usage, "#c084fc", 1.4, { xAxisIndex: 2, yAxisIndex: 5 }),
+          makeSeries("RAM Load (%)", s.ram_load, "#94a3b8", 1.2, { xAxisIndex: 2, yAxisIndex: 5, lineType: "dotted" })
         ];
 
         renderTogglePills(allSeries);
 
         bigChart.setOption({
+          animation: false,
           backgroundColor: "transparent",
           tooltip: buildTooltipConfig(),
-          axisPointer: { link: [{ xAxisIndex: "all" }] },
+          axisPointer: { link: [{ xAxisIndex: "all" }], animation: false },
           legend: { show: false, selected: selectedSeries },
           title: [
             { text: "FPS & Frametime", left: 54, top: "1%", textStyle: { color: "#e2e8f0", fontSize: 12, fontWeight: 600 } },
@@ -1556,28 +1650,28 @@
         fps: {
           left: "FPS", right: "ms",
           series: [
-            { name: "FPS", type: "line", showSymbol: false, data: s.fps, lineStyle: { color: "#38bdf8", width: 2 } },
-            { name: "1% Low", type: "line", showSymbol: false, data: s.fps_1pct_low, lineStyle: { color: "#a78bfa", width: 1.5 } },
-            { name: "Frametime (ms)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.frametime_ms, lineStyle: { color: "#f59e0b", width: 1.5 } }
+            makeSeries("FPS", s.fps, "#38bdf8", 2),
+            makeSeries("1% Low", s.fps_1pct_low, "#a78bfa", 1.5),
+            makeSeries("Frametime (ms)", s.frametime_ms, "#f59e0b", 1.5, { yAxisIndex: 1 })
           ]
         },
         thermals: {
           left: "°C", right: "MHz",
           series: [
-            { name: "CPU Package (°C)", type: "line", showSymbol: false, data: s.cpu_temp, lineStyle: { color: "#f97316", width: 2 } },
-            { name: "GPU Temp (°C)", type: "line", showSymbol: false, data: s.gpu_temp, lineStyle: { color: "#22c55e", width: 2 } },
-            { name: "GPU Hot Spot (°C)", type: "line", showSymbol: false, data: s.gpu_hotspot, lineStyle: { color: "#ef4444", width: 1.5, type: "dashed" } },
-            { name: "GPU Clock (MHz)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.gpu_clock, lineStyle: { color: "#06b6d4", width: 1.5 } }
+            makeSeries("CPU Package (°C)", s.cpu_temp, "#f97316", 2),
+            makeSeries("GPU Temp (°C)", s.gpu_temp, "#22c55e", 2),
+            makeSeries("GPU Hot Spot (°C)", s.gpu_hotspot, "#ef4444", 1.5, { lineType: "dashed" }),
+            makeSeries("GPU Clock (MHz)", s.gpu_clock, "#06b6d4", 1.5, { yAxisIndex: 1 })
           ]
         },
         power: {
           left: "Watts", right: "%",
           series: [
-            { name: "GPU Power (W)", type: "line", showSymbol: false, data: s.gpu_power, lineStyle: { color: "#10b981", width: 2 } },
-            { name: "CPU Power (W)", type: "line", showSymbol: false, data: s.cpu_power, lineStyle: { color: "#fb923c", width: 1.5 } },
-            { name: "GPU Load (%)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.gpu_load, lineStyle: { color: "#60a5fa", width: 1.5 } },
-            { name: "CPU Usage (%)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.cpu_usage, lineStyle: { color: "#c084fc", width: 1.5 } },
-            { name: "RAM Load (%)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.ram_load, lineStyle: { color: "#94a3b8", width: 1.2, type: "dotted" } }
+            makeSeries("GPU Power (W)", s.gpu_power, "#10b981", 2),
+            makeSeries("CPU Power (W)", s.cpu_power, "#fb923c", 1.5),
+            makeSeries("GPU Load (%)", s.gpu_load, "#60a5fa", 1.5, { yAxisIndex: 1 }),
+            makeSeries("CPU Usage (%)", s.cpu_usage, "#c084fc", 1.5, { yAxisIndex: 1 }),
+            makeSeries("RAM Load (%)", s.ram_load, "#94a3b8", 1.2, { yAxisIndex: 1, lineType: "dotted" })
           ]
         }
       };
@@ -1586,8 +1680,10 @@
       renderTogglePills(cfg.series);
 
       bigChart.setOption({
+        animation: false,
         backgroundColor: "transparent",
         tooltip: buildTooltipConfig(),
+        axisPointer: { animation: false },
         legend: { show: false, selected: selectedSeries },
         grid: { left: 56, right: 60, top: 24, bottom: 60 },
         xAxis: { type: "category", data: s.time, axisLabel: { color: "#94a3b8" }, axisLine: { lineStyle: { color: "#232a38" } } },
@@ -1607,7 +1703,6 @@
 
     window.addEventListener("resize", () => {
       if (sparkChart) sparkChart.resize();
-      if (previewChart) previewChart.resize();
       if (bigChart && !graphModal.classList.contains("hidden")) bigChart.resize();
     });
   </script>
