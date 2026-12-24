@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game-InFo — Gaming Telemetry Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #2a313c;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --pass: #22c55e;
+      --info: #38bdf8;
+      --warning: #f59e0b;
+      --critical: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.5px; }
+    .brand span { color: var(--accent); }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .meta-pill {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .hidden { display: none !important; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border);
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 56px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-top: 40px;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: #132232;
+    }
+    .dropzone h2 { font-size: 1.2rem; margin-bottom: 6px; }
+    .dropzone p { color: var(--muted); font-size: 0.9rem; }
+    .error-box {
+      display: none;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid var(--critical);
+      color: #fca5a5;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    /* Dashboard Sections */
+    #dashboard { display: none; }
+    .section-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 22px 0 12px;
+    }
+
+    /* System Info Section */
+    .sys-notice {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .sys-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .sys-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 18px;
+    }
+    .sys-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .sys-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .sys-name.missing-val {
+      color: var(--muted);
+      font-style: italic;
+      font-weight: 500;
+    }
+    .spec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .spec-chip {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .spec-chip strong { color: #ffffff; }
+    .spec-chip.missing {
+      border-style: dashed;
+      color: var(--muted);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+
+    /* Diagnostics & Spikes */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .diag-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .diag-item:last-child { border-bottom: none; }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      min-width: 68px;
+      text-align: center;
+      margin-top: 2px;
+    }
+    .badge.pass { background: rgba(34, 197, 94, 0.15); color: var(--pass); }
+    .badge.info { background: rgba(56, 189, 248, 0.15); color: var(--info); }
+    .badge.warning { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    .badge.critical { background: rgba(239, 68, 68, 0.18); color: var(--critical); }
+    .diag-title { font-weight: 600; font-size: 0.92rem; }
+    .diag-msg { font-size: 0.84rem; color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr.spike-row { cursor: pointer; transition: background 0.15s; }
+    tbody tr.spike-row:hover { background: rgba(56, 189, 248, 0.08); }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+    /* Full-Screen Graph Analysis Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 12, 16, 0.94);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 26px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .modal-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      min-height: 0;
+    }
+
+    /* Custom Series Toggle Pills */
+    .series-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-action {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #1c232e;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-action.clear-btn {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+    }
+    .toggle-action.clear-btn:hover {
+      background: rgba(239, 68, 68, 0.22);
+    }
+    .toggle-action.show-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .toggle-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0d1117;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .toggle-pill:hover {
+      border-color: #4b5563;
+      background: #1c232e;
+    }
+    .toggle-pill .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .toggle-pill.off {
+      opacity: 0.38;
+      background: transparent;
+      text-decoration: line-through;
+    }
+
+    #bigChart {
+      width: 100%;
+      flex: 1;
+      min-height: 400px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Game-<span>InFo</span></div>
+      <div class="header-right">
+        <div id="sessionMeta" class="meta-pill">Drop an HWiNFO64 CSV to begin</div>
+        <button id="openGraphBtn" class="btn btn-primary hidden">Graph Analysis</button>
+        <button id="newFileBtn" class="btn hidden">Load New CSV</button>
+      </div>
+    </header>
+
+    <input type="file" id="fileInput" accept=".csv" hidden />
+
+    <div id="dropzone" class="dropzone">
+      <h2>Drag &amp; Drop your HWiNFO64 CSV file here</h2>
+      <p>or click to browse — parsed locally by Flask + Pandas</p>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <div id="dashboard">
+      <div class="section-title">System Specifications</div>
+      <div id="systemInfoContainer"></div>
+
+      <div class="section-title">Session Overview (Active Gameplay)</div>
+      <div id="kpiGrid" class="kpi-grid"></div>
+
+      <div class="section-title">Offline Diagnostics &amp; Worst Spikes</div>
+      <div class="two-col">
+        <div class="panel">
+          <div id="diagnosticsList"></div>
+        </div>
+        <div class="panel">
+          <h3 style="font-size: 0.95rem; margin-bottom: 10px;">Top 3 Frametime Spikes</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Frametime</th>
+                <th>FPS</th>
+                <th>CPU / GPU Busy</th>
+                <th>Temps</th>
+              </tr>
+            </thead>
+            <tbody id="spikesBody"></tbody>
+          </table>
+          <div class="hint">Tip: Click any spike row to inspect it in Graph Analysis.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Big Graph Analysis Modal -->
+  <div id="graphModal" class="modal-overlay hidden">
+    <div class="modal-header">
+      <div class="tab-group">
+        <button class="tab-btn active" data-tab="all">All 3 (Synced)</button>
+        <button class="tab-btn" data-tab="fps">FPS &amp; Frametime</button>
+        <button class="tab-btn" data-tab="thermals">Thermals &amp; GPU Clock</button>
+        <button class="tab-btn" data-tab="power">Power, Usage &amp; RAM</button>
+      </div>
+      <button id="closeGraphBtn" class="btn">Close (Esc)</button>
+    </div>
+    <div class="modal-body">
+      <div id="seriesToggles" class="series-toggles"></div>
+      <div id="bigChart"></div>
+    </div>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const errorBox = document.getElementById("errorBox");
+    const dashboard = document.getElementById("dashboard");
+    const sessionMeta = document.getElementById("sessionMeta");
+    const openGraphBtn = document.getElementById("openGraphBtn");
+    const newFileBtn = document.getElementById("newFileBtn");
+    const graphModal = document.getElementById("graphModal");
+    const closeGraphBtn = document.getElementById("closeGraphBtn");
+    const seriesToggles = document.getElementById("seriesToggles");
+
+    let latestSeries = null;
+    let currentTab = "all";
+    let bigChart = null;
+    let selectedSeries = {};
+
+    const TOOLTIP_GROUPS = [
+      {
+        title: "FPS & Frametime",
+        names: ["FPS", "1% Low", "Frametime (ms)"]
+      },
+      {
+        title: "Thermals & Clock",
+        names: ["CPU Package (°C)", "GPU Temp (°C)", "GPU Hot Spot (°C)", "GPU Clock (MHz)"]
+      },
+      {
+        title: "Power, Usage & RAM",
+        names: ["GPU Power (W)", "CPU Power (W)", "GPU Load (%)", "CPU Usage (%)", "RAM Load (%)"]
+      }
+    ];
+
+    // File selection triggers
+    dropzone.addEventListener("click", () => fileInput.click());
+    newFileBtn.addEventListener("click", () => fileInput.click());
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) uploadFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length) {
+        uploadFile(fileInput.files[0]);
+        fileInput.value = "";
+      }
+    });
+
+    async function uploadFile(file) {
+      errorBox.style.display = "none";
+      sessionMeta.textContent = `Analyzing ${file.name}...`;
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch("/analyze", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Upload failed");
+        renderDashboard(data);
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+        sessionMeta.textContent = "Analysis failed";
+      }
+    }
+
+    const fmt = (v, suffix = "") => (v === null || v === undefined ? "—" : `${v}${suffix}`);
+
+    function renderSystemInfo(sys) {
+      const container = document.getElementById("systemInfoContainer");
+      if (!sys || sys.status === "missing") {
+        container.innerHTML = `
+          <div class="sys-notice">
+            <strong>System info values are missing</strong> from this CSV file. Ensure HWiNFO64 logging was stopped cleanly and CPU/GPU/Memory sensors were enabled.
+          </div>
+        `;
+        return;
+      }
+
+      const { cpu, gpu, ram } = sys;
+      let noticeHtml = "";
+      if (sys.status === "partial" && sys.missing_fields && sys.missing_fields.length) {
+        noticeHtml = `
+          <div class="sys-notice">
+            Some system info values are missing from this CSV: <strong>${sys.missing_fields.join(", ")}</strong>.
+          </div>
+        `;
+      }
+
+      // Build CPU chips
+      const cpuChips = [];
+      if (cpu.cores !== null) {
+        const split = (cpu.p_cores !== null && cpu.e_cores !== null)
+          ? ` (${cpu.p_cores}P + ${cpu.e_cores}E)`
+          : "";
+        cpuChips.push(`<span class="spec-chip"><strong>${cpu.cores} Cores</strong>${split}</span>`);
+      } else {
+        cpuChips.push(`<span class="spec-chip missing">Cores: Not in CSV</span>`);
+      }
+      if (cpu.threads !== null) {
+        cpuChips.push(`<span class="spec-chip"><strong>${cpu.threads} Threads</strong></span>`);
+      }
+      if (cpu.pl1_w !== null && cpu.pl2_w !== null) {
+        cpuChips.push(`<span class="spec-chip">PL1 / PL2: <strong>${cpu.pl1_w}W / ${cpu.pl2_w}W</strong></span>`);
+      }
+
+      // Build GPU chips
+      const gpuChips = [];
+      if (gpu.vram_gb !== null) {
+        gpuChips.push(`<span class="spec-chip">VRAM: <strong>${gpu.vram_gb} GB</strong></span>`);
+      } else {
+        gpuChips.push(`<span class="spec-chip missing">VRAM: Not in CSV</span>`);
+      }
+      if (gpu.power_rated_w !== null || gpu.power_max_w !== null) {
+        const pwr = (gpu.power_rated_w !== null && gpu.power_max_w !== null)
+          ? `${gpu.power_rated_w}W / ${gpu.power_max_w}W Max`
+          : `${gpu.power_max_w || gpu.power_rated_w}W`;
+        gpuChips.push(`<span class="spec-chip">TGP: <strong>${pwr}</strong></span>`);
+      }
+      if (gpu.thermal_limit_c !== null) {
+        gpuChips.push(`<span class="spec-chip">Thermal Limit: <strong>${gpu.thermal_limit_c}°C</strong></span>`);
+      }
+
+      // Build System & RAM chips
+      const sysChips = [];
+      if (ram.total_gb !== null) {
+        const ramLabel = ram.type ? `${ram.total_gb} GB ${ram.type}` : `${ram.total_gb} GB`;
+        sysChips.push(`<span class="spec-chip">RAM: <strong>${ramLabel}</strong></span>`);
+      } else {
+        sysChips.push(`<span class="spec-chip missing">RAM: Not in CSV</span>`);
+      }
+      if (gpu.igpu && gpu.igpu !== gpu.name) {
+        sysChips.push(`<span class="spec-chip">iGPU: <strong>${gpu.igpu}</strong></span>`);
+      }
+
+      container.innerHTML = `
+        ${noticeHtml}
+        <div class="sys-grid">
+          <div class="sys-card">
+            <div class="sys-tag">Processor (CPU)</div>
+            <div class="sys-name ${cpu.name ? "" : "missing-val"}">
+              ${cpu.name || "CPU name missing in CSV"}
+            </div>
+            <div class="spec-chips">${cpuChips.join("")}</div>
+          </div>
+
+          <div class="sys-card">
+            <div class="sys-tag">Graphics (GPU)</div>
+            <div class="sys-name ${gpu.name ? "" : "missing-val"}">
+              ${gpu.name || "GPU name missing in CSV"}
+            </div>
+            <div class="spec-chips">${gpuChips.join("")}</div>
+          </div>
+
+          <div class="sys-card">
+            <div class="sys-tag">System &amp; Memory</div>
+            <div class="sys-name ${sys.system ? "" : "missing-val"}">
+              ${sys.system || "System model missing in CSV"}
+            </div>
+            <div class="spec-chips">${sysChips.join("")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard(data) {
+      const { system_info, meta, kpis, diagnostics, top_spikes, series } = data;
+      latestSeries = series;
+      selectedSeries = {};
+
+      // Hide dropzone and reveal header actions
+      dropzone.classList.add("hidden");
+      openGraphBtn.classList.remove("hidden");
+      newFileBtn.classList.remove("hidden");
+
+      sessionMeta.textContent =
+        `${meta.filename} • ${kpis.duration_label} (${meta.active_rows}/${meta.total_rows} active rows • ${meta.matched_columns}/${meta.total_tracked_columns} sensors)`;
+
+      // System Info Cards
+      renderSystemInfo(system_info);
+
+      // KPI Cards
+      const cards = [
+        { label: "Avg FPS", value: fmt(kpis.avg_fps), sub: `1% Low: ${fmt(kpis.avg_1pct_low)} • Max: ${fmt(kpis.max_fps)}` },
+        { label: "Frametime", value: fmt(kpis.median_frametime_ms, " ms"), sub: `Avg: ${fmt(kpis.avg_frametime_ms, " ms")} • Peak: ${fmt(kpis.max_frametime_ms, " ms")}` },
+        { label: "CPU Temp (DTS)", value: fmt(kpis.avg_cpu_temp, "°C"), sub: `Peak: ${fmt(kpis.max_cpu_temp, "°C")} • Clock: ${fmt(kpis.avg_cpu_clock, " MHz")}` },
+        { label: "GPU Temp / Hot Spot", value: fmt(kpis.avg_gpu_temp, "°C"), sub: `Peak: ${fmt(kpis.max_gpu_temp, "°C")} • Hot Spot: ${fmt(kpis.max_gpu_hotspot, "°C")}` },
+        { label: "Thermal Throttling", value: `${kpis.cpu_thermal_throttle_pct}% / ${kpis.gpu_thermal_limit_pct}%`, sub: `CPU / GPU • PROCHOT: ${kpis.cpu_prochot_pct}%` },
+        { label: "Power (CPU / GPU)", value: `${fmt(kpis.avg_cpu_power, "W")} / ${fmt(kpis.avg_gpu_power, "W")}`, sub: `Peak GPU: ${fmt(kpis.max_gpu_power, "W")} • Pwr Lim: ${kpis.gpu_power_limit_pct}%` },
+        { label: "RAM / VRAM Peak", value: `${fmt(kpis.max_ram_load, "%")} / ${fmt(kpis.max_vram_pct, "%")}`, sub: `Peak VRAM: ${fmt(kpis.max_vram_mb, " MB")}` },
+      ];
+
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="kpi-card">
+          <div class="kpi-label">${c.label}</div>
+          <div class="kpi-value">${c.value}</div>
+          <div class="kpi-sub">${c.sub}</div>
+        </div>
+      `).join("");
+
+      // Diagnostics
+      document.getElementById("diagnosticsList").innerHTML = diagnostics.map(d => `
+        <div class="diag-item">
+          <span class="badge ${d.severity}">${d.severity}</span>
+          <div>
+            <div class="diag-title">${d.title}</div>
+            <div class="diag-msg">${d.message}</div>
+          </div>
+        </div>
+      `).join("");
+
+      // Top Spikes Table
+      document.getElementById("spikesBody").innerHTML = top_spikes.map(s => `
+        <tr class="spike-row" data-time="${s.time}">
+          <td>${s.time}</td>
+          <td><strong>${fmt(s.frametime_ms, " ms")}</strong></td>
+          <td>${fmt(s.fps)}</td>
+          <td>${fmt(s.cpu_busy_ms, " ms")} / ${fmt(s.gpu_busy_ms, " ms")}</td>
+          <td>${fmt(s.cpu_temp, "°C")} / ${fmt(s.gpu_temp, "°C")}</td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".spike-row").forEach(row => {
+        row.addEventListener("click", () => {
+          openGraphModal("all", row.dataset.time);
+        });
+      });
+
+      dashboard.style.display = "block";
+    }
+
+    // Graph Modal Controls
+    function openGraphModal(tab = currentTab, focusTime = null) {
+      if (!latestSeries) return;
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === currentTab);
+      });
+      graphModal.classList.remove("hidden");
+      renderBigChart(currentTab, focusTime);
+    }
+
+    function closeGraphModal() {
+      graphModal.classList.add("hidden");
+    }
+
+    openGraphBtn.addEventListener("click", () => openGraphModal(currentTab));
+    closeGraphBtn.addEventListener("click", closeGraphModal);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !graphModal.classList.contains("hidden")) closeGraphModal();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderBigChart(currentTab);
+      });
+    });
+
+    // 3-Segment Large Hover Tooltip
+    function buildTooltipConfig() {
+      return {
+        trigger: "axis",
+        confine: true,
+        axisPointer: { type: "line" },
+        backgroundColor: "rgba(13, 17, 23, 0.96)",
+        borderColor: "#38bdf8",
+        borderWidth: 1,
+        padding: [12, 16],
+        formatter: (params) => {
+          if (!params || !params.length) return "";
+          const time = params[0].axisValue;
+          const byName = {};
+          params.forEach(p => { byName[p.seriesName] = p; });
+
+          const activeSegments = TOOLTIP_GROUPS.map(group => {
+            const items = group.names.map(n => byName[n]).filter(Boolean);
+            return { title: group.title, items };
+          }).filter(seg => seg.items.length > 0);
+
+          const colCount = activeSegments.length;
+          const segmentsHtml = activeSegments.map((seg, idx) => {
+            const borderLeft = idx > 0 ? "border-left: 1px solid #2a313c; padding-left: 16px;" : "";
+            const rows = seg.items.map(p => {
+              const val = p.value === null || p.value === undefined ? "—" : p.value;
+              return `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; padding:3px 0;">
+                  <span style="display:inline-flex; align-items:center; gap:7px; color:#cbd5e1; font-size:13px;">
+                    <span style="width:9px; height:9px; border-radius:50%; background:${p.color}; display:inline-block;"></span>
+                    ${p.seriesName}
+                  </span>
+                  <span style="color:#ffffff; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums;">
+                    ${val}
+                  </span>
+                </div>
+              `;
+            }).join("");
+
+            return `
+              <div style="min-width: 195px; ${borderLeft}">
+                <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#8b949e; margin-bottom:6px;">
+                  ${seg.title}
+                </div>
+                ${rows}
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div style="font-size:14px; font-weight:700; color:#38bdf8; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #2a313c;">
+              Time: ${time}
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(${colCount}, auto); gap: 16px;">
+              ${segmentsHtml}
+            </div>
+          `;
+        }
+      };
+    }
+
+    // Custom Pill Toggles + Clear All / Show All
+    function renderTogglePills(seriesList) {
+      seriesList.forEach(item => {
+        if (!(item.name in selectedSeries)) selectedSeries[item.name] = true;
+      });
+
+      const pillsHtml = seriesList.map(item => {
+        const isOn = selectedSeries[item.name] !== false;
+        const color = item.lineStyle.color;
+        return `
+          <button type="button" class="toggle-pill ${isOn ? "" : "off"}" data-series="${item.name}">
+            <span class="dot" style="background:${color};"></span>
+            ${item.name}
+          </button>
+        `;
+      }).join("");
+
+      seriesToggles.innerHTML = `
+        <button type="button" id="clearAllBtn" class="toggle-action clear-btn">Clear All</button>
+        <button type="button" id="showAllBtn" class="toggle-action show-btn">Show All</button>
+        <span class="toggle-divider"></span>
+        ${pillsHtml}
+      `;
+
+      document.getElementById("clearAllBtn").addEventListener("click", () => {
+        seriesList.forEach(item => { selectedSeries[item.name] = false; });
+        seriesToggles.querySelectorAll(".toggle-pill").forEach(p => p.classList.add("off"));
+        if (bigChart) bigChart.setOption({ legend: { selected: selectedSeries } });
+      });
+
+      document.getElementById("showAllBtn").addEventListener("click", () => {
+        seriesList.forEach(item => { selectedSeries[item.name] = true; });
+        seriesToggles.querySelectorAll(".toggle-pill").forEach(p => p.classList.remove("off"));
+        if (bigChart) bigChart.setOption({ legend: { selected: selectedSeries } });
+      });
+
+      seriesToggles.querySelectorAll(".toggle-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          const name = pill.dataset.series;
+          selectedSeries[name] = !selectedSeries[name];
+          pill.classList.toggle("off", !selectedSeries[name]);
+          if (bigChart) {
+            bigChart.setOption({ legend: { selected: selectedSeries } });
+          }
+        });
+      });
+    }
+
+    function renderBigChart(tab, focusTime = null) {
+      const s = latestSeries;
+      if (!bigChart) {
+        bigChart = echarts.init(document.getElementById("bigChart"));
+      }
+
+      let startPct = 0;
+      let endPct = 100;
+      if (focusTime && s.time.length > 0) {
+        const idx = s.time.indexOf(focusTime);
+        if (idx !== -1) {
+          const center = (idx / s.time.length) * 100;
+          startPct = Math.max(0, center - 8);
+          endPct = Math.min(100, center + 8);
+        }
+      }
+
+      if (tab === "all") {
+        const allSeries = [
+          // Grid 0: FPS & Frametime
+          { name: "FPS", type: "line", xAxisIndex: 0, yAxisIndex: 0, showSymbol: false, data: s.fps, lineStyle: { color: "#38bdf8", width: 1.8 } },
+          { name: "1% Low", type: "line", xAxisIndex: 0, yAxisIndex: 0, showSymbol: false, data: s.fps_1pct_low, lineStyle: { color: "#a78bfa", width: 1.4 } },
+          { name: "Frametime (ms)", type: "line", xAxisIndex: 0, yAxisIndex: 1, showSymbol: false, data: s.frametime_ms, lineStyle: { color: "#f59e0b", width: 1.4 } },
+          // Grid 1: Thermals & GPU Clock
+          { name: "CPU Package (°C)", type: "line", xAxisIndex: 1, yAxisIndex: 2, showSymbol: false, data: s.cpu_temp, lineStyle: { color: "#f97316", width: 1.8 } },
+          { name: "GPU Temp (°C)", type: "line", xAxisIndex: 1, yAxisIndex: 2, showSymbol: false, data: s.gpu_temp, lineStyle: { color: "#22c55e", width: 1.8 } },
+          { name: "GPU Hot Spot (°C)", type: "line", xAxisIndex: 1, yAxisIndex: 2, showSymbol: false, data: s.gpu_hotspot, lineStyle: { color: "#ef4444", width: 1.4, type: "dashed" } },
+          { name: "GPU Clock (MHz)", type: "line", xAxisIndex: 1, yAxisIndex: 3, showSymbol: false, data: s.gpu_clock, lineStyle: { color: "#06b6d4", width: 1.4 } },
+          // Grid 2: Power, Usage & RAM
+          { name: "GPU Power (W)", type: "line", xAxisIndex: 2, yAxisIndex: 4, showSymbol: false, data: s.gpu_power, lineStyle: { color: "#10b981", width: 1.8 } },
+          { name: "CPU Power (W)", type: "line", xAxisIndex: 2, yAxisIndex: 4, showSymbol: false, data: s.cpu_power, lineStyle: { color: "#fb923c", width: 1.4 } },
+          { name: "GPU Load (%)", type: "line", xAxisIndex: 2, yAxisIndex: 5, showSymbol: false, data: s.gpu_load, lineStyle: { color: "#60a5fa", width: 1.4 } },
+          { name: "CPU Usage (%)", type: "line", xAxisIndex: 2, yAxisIndex: 5, showSymbol: false, data: s.cpu_usage, lineStyle: { color: "#c084fc", width: 1.4 } },
+          { name: "RAM Load (%)", type: "line", xAxisIndex: 2, yAxisIndex: 5, showSymbol: false, data: s.ram_load, lineStyle: { color: "#94a3b8", width: 1.2, type: "dotted" } }
+        ];
+
+        renderTogglePills(allSeries);
+
+        bigChart.setOption({
+          backgroundColor: "transparent",
+          tooltip: buildTooltipConfig(),
+          axisPointer: { link: [{ xAxisIndex: "all" }] },
+          legend: { show: false, selected: selectedSeries },
+          title: [
+            { text: "FPS & Frametime", left: 54, top: "1%", textStyle: { color: "#e6edf3", fontSize: 12 } },
+            { text: "Thermals & GPU Clock", left: 54, top: "34%", textStyle: { color: "#e6edf3", fontSize: 12 } },
+            { text: "Power, Usage & RAM", left: 54, top: "67%", textStyle: { color: "#e6edf3", fontSize: 12 } }
+          ],
+          grid: [
+            { left: 56, right: 60, top: "6%", height: "23%" },
+            { left: 56, right: 60, top: "39%", height: "23%" },
+            { left: 56, right: 60, top: "72%", height: "20%" }
+          ],
+          xAxis: [
+            { type: "category", gridIndex: 0, data: s.time, axisLabel: { show: false }, axisLine: { lineStyle: { color: "#2a313c" } } },
+            { type: "category", gridIndex: 1, data: s.time, axisLabel: { show: false }, axisLine: { lineStyle: { color: "#2a313c" } } },
+            { type: "category", gridIndex: 2, data: s.time, axisLabel: { color: "#8b949e", fontSize: 11 }, axisLine: { lineStyle: { color: "#2a313c" } } }
+          ],
+          yAxis: [
+            { type: "value", gridIndex: 0, name: "FPS", nameTextStyle: { color: "#8b949e" }, axisLabel: { color: "#8b949e" }, splitLine: { lineStyle: { color: "#21262d" } } },
+            { type: "value", gridIndex: 0, name: "ms", nameTextStyle: { color: "#8b949e" }, axisLabel: { color: "#8b949e" }, splitLine: { show: false } },
+            { type: "value", gridIndex: 1, name: "°C", nameTextStyle: { color: "#8b949e" }, axisLabel: { color: "#8b949e" }, splitLine: { lineStyle: { color: "#21262d" } } },
+            { type: "value", gridIndex: 1, name: "MHz", nameTextStyle: { color: "#8b949e" }, axisLabel: { color: "#8b949e" }, splitLine: { show: false } },
+            { type: "value", gridIndex: 2, name: "W", nameTextStyle: { color: "#8b949e" }, axisLabel: { color: "#8b949e" }, splitLine: { lineStyle: { color: "#21262d" } } },
+            { type: "value", gridIndex: 2, name: "%", nameTextStyle: { color: "#8b949e" }, axisLabel: { color: "#8b949e" }, splitLine: { show: false } }
+          ],
+          dataZoom: [
+            { type: "inside", xAxisIndex: [0, 1, 2], start: startPct, end: endPct },
+            { type: "slider", xAxisIndex: [0, 1, 2], height: 18, bottom: 2, start: startPct, end: endPct, borderColor: "#2a313c", textStyle: { color: "#8b949e" } }
+          ],
+          series: allSeries
+        }, true);
+
+        bigChart.resize();
+        return;
+      }
+
+      const configs = {
+        fps: {
+          left: "FPS", right: "ms",
+          series: [
+            { name: "FPS", type: "line", showSymbol: false, data: s.fps, lineStyle: { color: "#38bdf8", width: 2 } },
+            { name: "1% Low", type: "line", showSymbol: false, data: s.fps_1pct_low, lineStyle: { color: "#a78bfa", width: 1.5 } },
+            { name: "Frametime (ms)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.frametime_ms, lineStyle: { color: "#f59e0b", width: 1.5 } }
+          ]
+        },
+        thermals: {
+          left: "°C", right: "MHz",
+          series: [
+            { name: "CPU Package (°C)", type: "line", showSymbol: false, data: s.cpu_temp, lineStyle: { color: "#f97316", width: 2 } },
+            { name: "GPU Temp (°C)", type: "line", showSymbol: false, data: s.gpu_temp, lineStyle: { color: "#22c55e", width: 2 } },
+            { name: "GPU Hot Spot (°C)", type: "line", showSymbol: false, data: s.gpu_hotspot, lineStyle: { color: "#ef4444", width: 1.5, type: "dashed" } },
+            { name: "GPU Clock (MHz)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.gpu_clock, lineStyle: { color: "#06b6d4", width: 1.5 } }
+          ]
+        },
+        power: {
+          left: "Watts", right: "%",
+          series: [
+            { name: "GPU Power (W)", type: "line", showSymbol: false, data: s.gpu_power, lineStyle: { color: "#10b981", width: 2 } },
+            { name: "CPU Power (W)", type: "line", showSymbol: false, data: s.cpu_power, lineStyle: { color: "#fb923c", width: 1.5 } },
+            { name: "GPU Load (%)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.gpu_load, lineStyle: { color: "#60a5fa", width: 1.5 } },
+            { name: "CPU Usage (%)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.cpu_usage, lineStyle: { color: "#c084fc", width: 1.5 } },
+            { name: "RAM Load (%)", type: "line", yAxisIndex: 1, showSymbol: false, data: s.ram_load, lineStyle: { color: "#94a3b8", width: 1.2, type: "dotted" } }
+          ]
+        }
+      };
+
+      const cfg = configs[tab];
+      renderTogglePills(cfg.series);
+
+      bigChart.setOption({
+        backgroundColor: "transparent",
+        tooltip: buildTooltipConfig(),
+        legend: { show: false, selected: selectedSeries },
+        grid: { left: 56, right: 60, top: 24, bottom: 60 },
+        xAxis: { type: "category", data: s.time, axisLabel: { color: "#8b949e" }, axisLine: { lineStyle: { color: "#2a313c" } } },
+        yAxis: [
+          { type: "value", name: cfg.left, nameTextStyle: { color: "#8b949e" }, axisLabel: { color: "#8b949e" }, splitLine: { lineStyle: { color: "#21262d" } } },
+          { type: "value", name: cfg.right, nameTextStyle: { color: "#8b949e" }, axisLabel: { color: "#8b949e" }, splitLine: { show: false } }
+        ],
+        dataZoom: [
+          { type: "inside", start: startPct, end: endPct },
+          { type: "slider", height: 22, bottom: 8, start: startPct, end: endPct, borderColor: "#2a313c", textStyle: { color: "#8b949e" } }
+        ],
+        series: cfg.series
+      }, true);
+
+      bigChart.resize();
+    }
+
+    window.addEventListener("resize", () => {
+      if (bigChart && !graphModal.classList.contains("hidden")) bigChart.resize();
+    });
+  </script>
+</body>
+</html>
